@@ -10,7 +10,7 @@ REST API to search products and get product details across 6 Southeast Asian Laz
 - Get pricing, seller info, ratings, delivery details, and stock status per product
 - Get 40+ data points per product with Catalog Product Snapshot
 - Covers Philippines, Malaysia, Singapore, Thailand, Vietnam, and Indonesia
-- **5,000 requests/month on free tier**
+- **100 requests/month on free tier**
 - Example Response:
 ```json
 {
@@ -42,7 +42,7 @@ REST API to search products and get product details across 6 Southeast Asian Laz
 
 Create an account at [omkar.cloud](https://www.omkar.cloud/auth/sign-up?redirect=/api-key) to get your API key.
 
-It takes just 2 minutes to sign up. You get 5,000 free requests every month for detailed Lazada data than enough for most users to get their job done without paying a dime.
+It takes just 2 minutes to sign up. You get 100 free requests every month for detailed Lazada data.
 
 This is a well built product, and your search for the best Lazada Scraper API ends right here.
 
@@ -409,10 +409,10 @@ Yes. The search endpoint returns `total_pages`, `current_page`, `next`, and `pre
 
 | Plan | Price | Requests/Month |
 |------|-------|----------------|
-| Free | $0 | 5,000 |
-| Starter | $25 | 100,000 |
-| Grow | $75 | 1,000,000 |
-| Scale | $150 | 10,000,000 |
+| Free | $0 | 100 |
+| Starter | $16 | 3,000 |
+| Grow | $48 | 15,000 |
+| Scale | $148 | 75,000 |
 
 ## Questions? We have answers.
 
