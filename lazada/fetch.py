@@ -122,28 +122,31 @@ class _Exit:
             self.session = None
 
 
-_direct_blocked_until = 0.0
+# Per storefront: Lazada judges an IP separately on each of its six domains
+# (2026-11-03: the pod IP was refused on lazada.vn while lazada.sg still
+# served it), so a refusal on one storefront must not reroute the others.
+_direct_blocked_until = {}
 
 
-def _mint_proxy():
-    """The proxy for a fresh exit: config.lazada_proxy() (None = the pod's
-    own IP on the direct tier). After the direct tier was refused, new
-    exits ride config.lazada_fallback_proxy() (a fresh rotating datacenter
-    exit each, None = none configured) for config.LAZADA_BLOCK_HOLD_S (the
-    pod IP has nowhere to rotate to)."""
+def _mint_proxy(country=None):
+    """The proxy for a fresh exit on one storefront: config.lazada_proxy()
+    (None = the pod's own IP on the direct tier). After the direct tier was
+    refused on that storefront, its new exits ride
+    config.lazada_fallback_proxy() (a fresh rotating datacenter exit each,
+    None = none configured) for config.LAZADA_BLOCK_HOLD_S (the pod IP has
+    nowhere to rotate to)."""
     proxy = config.lazada_proxy()
-    if proxy is None and time.time() < _direct_blocked_until:
+    if proxy is None and time.time() < _direct_blocked_until.get(country, 0.0):
         return config.lazada_fallback_proxy() or proxy
     return proxy
 
 
-def _note_refusal(ex):
-    """A refused direct exit moves new exits to the datacenter fallback."""
-    global _direct_blocked_until
+def _note_refusal(ex, country=None):
+    """A refused direct exit moves the storefront's new exits to the fallback."""
     if ex.proxy is None:
-        _direct_blocked_until = time.time() + config.LAZADA_BLOCK_HOLD_S
-        print(f"lazada fetch: the direct IP was refused; new exits ride the fallback proxy for "
-              f"{config.LAZADA_BLOCK_HOLD_S} s")
+        _direct_blocked_until[country] = time.time() + config.LAZADA_BLOCK_HOLD_S
+        print(f"lazada fetch: the direct IP was refused on {country}; its new exits ride the fallback "
+              f"proxy for {config.LAZADA_BLOCK_HOLD_S} s")
 
 
 class _ExitPool:
@@ -181,7 +184,7 @@ class _ExitPool:
         the pod's own IP: parallel copies of it would be the same exit)."""
         out = []
         for _ in range(max(1, n)):
-            ex = _Exit(_mint_proxy())
+            ex = _Exit(_mint_proxy(self.country))
             ex.session = self._new_session(ex.proxy)
             out.append(ex)
             if ex.proxy is None:
@@ -231,14 +234,13 @@ def pool_stats():
 
 def reset():
     """Forget every exit and session (tests)."""
-    global _direct_blocked_until
     with _POOLS_LOCK:
         pools = list(_POOLS.values())
         _POOLS.clear()
     for pool in pools:
         for ex in list(pool._ready):
             ex.close()
-    _direct_blocked_until = 0.0
+    _direct_blocked_until.clear()
 
 
 # ---- the request loop ----------------------------------------------------------
@@ -259,7 +261,7 @@ def _try(pool, ex, once):
         result = once(ex)
     except _Refused as e:
         pool.drop(ex)
-        _note_refusal(ex)
+        _note_refusal(ex, pool.country)
         return "refused", str(e)
     except _Faulted as e:
         pool.drop(ex)
@@ -313,7 +315,7 @@ def _attempts(surface, country, label, once):
         # Lazada's verdict on an IP sticks: a refused direct IP with no proxy
         # to rotate to (nothing configured) would only be refused again
         if any(kind == "refused" for kind, _ in outcomes) and all(ex.proxy is None for ex in exits) \
-                and _mint_proxy() is None:
+                and _mint_proxy(pool.country) is None:
             break
         if all(kind == "faulted" for kind, _ in outcomes):
             time.sleep(min(config.RETRY_BACKOFF, 2))

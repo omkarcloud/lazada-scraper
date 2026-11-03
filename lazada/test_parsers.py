@@ -477,3 +477,16 @@ def test_gallery_video_frames_keep_their_id():
     assert record["images"] == ["https://img.example/a.jpg"]
     assert record["videos"] == [{"id": "8000134642253", "link": None,
                                  "poster": "https://filebroker-cdn.lazada.com.my/kf/poster.jpg"}]
+
+
+def test_a_refusal_on_one_storefront_does_not_reroute_another(monkeypatch):
+    import config
+    from lazada import fetch
+    fetch.reset()
+    monkeypatch.setattr(config, "lazada_proxy", lambda: None)
+    monkeypatch.setattr(config, "lazada_fallback_proxy", lambda: "http://fallback:1")
+    fetch._note_refusal(fetch._Exit(None), "vn")
+    assert fetch._mint_proxy("vn") == "http://fallback:1"
+    assert fetch._mint_proxy("sg") is None
+    fetch.reset()
+    assert fetch._mint_proxy("vn") is None
