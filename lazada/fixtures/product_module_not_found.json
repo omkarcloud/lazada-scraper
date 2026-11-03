@@ -1,0 +1,1 @@
+{"api": "mtop.global.detail.web.getdetailinfo", "data": {"errorCode": {"displayMessage": "item not found", "key": "PDP_FAILED"}, "notSuccess": true, "repeated": false, "retry": false}, "ret": ["UNKNOWN_FAIL_CODE::系统开小差了，请稍候重试"], "traceId": "214132dc17937054886515102ecb06", "v": "1.0"}
