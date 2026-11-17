@@ -58,6 +58,7 @@ Failure taxonomy (scraper_errors, mapped to HTTP by route_glue):
 import collections
 import hashlib
 import json
+import fastjson
 import math
 import os
 import sys
@@ -382,7 +383,7 @@ def _listing_json(country, path, params, label, referer=None):
         if STORE_FAIL_PAGE in str(resp.url) or parsers.is_not_found_page(text):
             raise LazadaNotFound(f"{label} not found")
         try:
-            payload = json.loads(text)
+            payload = fastjson.loads(text)
         except ValueError:
             raise _Faulted(f"{label}: non-JSON listing ({len(text)} B)")
         if not isinstance(payload, dict) or not isinstance(payload.get("mods"), dict):
@@ -503,7 +504,7 @@ def fetch_product_module(country, item_id):
                 raise _Faulted(f"{label}: request failed: {type(e).__name__}: {str(e)[:120]}")
             text = _classify(resp, label)
             try:
-                payload = json.loads(text)
+                payload = fastjson.loads(text)
             except ValueError:
                 raise _Faulted(f"{label}: non-JSON module reply")
             if not isinstance(payload, dict):
@@ -526,7 +527,7 @@ def fetch_product_module(country, item_id):
             module = (payload.get("data") or {}).get("module")
             if isinstance(module, str):
                 try:
-                    module = json.loads(module)
+                    module = fastjson.loads(module)
                 except ValueError:
                     module = None
             if not isinstance(module, dict) or not module:
@@ -560,7 +561,7 @@ def fetch_reviews(country, item_id, page=1, page_size=REVIEW_PAGE_SIZE, rating=N
         resp = _get(ex, url, headers, label)
         text = _classify(resp, label)
         try:
-            payload = json.loads(text)
+            payload = fastjson.loads(text)
         except ValueError:
             raise _Faulted(f"{label}: non-JSON review reply")
         if not isinstance(payload, dict) or not payload.get("success") or not isinstance(payload.get("model"), dict):

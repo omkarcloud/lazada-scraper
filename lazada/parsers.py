@@ -45,6 +45,8 @@ from urllib.parse import parse_qs, urlparse
 from bs4 import BeautifulSoup
 
 from lazada import refs
+from scraper_utils.values import num as _float, to_int as _int
+from scraper_utils.text import trimmed as _str
 
 LISTING_PAGE_SIZE = 40
 _MONTHS = {m: i for i, m in enumerate(
@@ -67,30 +69,6 @@ _NOT_FOUND_TITLE_HINTS = ("ไม่พบ", "không còn tồn tại", "not fou
 
 
 # ---- value helpers -------------------------------------------------------------
-
-def _str(value):
-    if value is None:
-        return None
-    text = str(value).strip()
-    return text or None
-
-
-def _int(value):
-    if value is None or value == "":
-        return None
-    try:
-        return int(float(str(value).replace(",", "")))
-    except (TypeError, ValueError):
-        return None
-
-
-def _float(value):
-    if value is None or value == "":
-        return None
-    try:
-        return float(str(value).replace(",", ""))
-    except (TypeError, ValueError):
-        return None
 
 
 def _money(value):
